@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -e
+
+function usage {
+  echo "Starts a session manager session for <instance-name>."
+  echo $"Usage: $(basename $0) <instance-name> [<port-number>]"
+}
+
+NAME="$1"
+PORT="${2-22}"
+
+
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+  usage
+  exit 1
+fi
+
+aws ssm start-session --target $(aws-instance-by-name $NAME | jq -r ".InstanceId") \
+  --document-name AWS-StartSSHSession \
+  --parameters "portNumber=$PORT" 
