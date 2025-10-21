@@ -122,7 +122,35 @@ install_dotfiles () {
   done
 }
 
+install_bin_files() {
+  info 'installing executables to /usr/local/bin'
+
+  BIN_DIR="$DOTFILES_ROOT/bin"
+  TARGET_DIR="/usr/local/bin"
+
+  if [ ! -d "$BIN_DIR" ]; then
+    user "No bin directory found at $BIN_DIR, skipping"
+    return
+  fi
+
+  for src in "$BIN_DIR"/*; do
+    [ -f "$src" ] || continue
+    dst="$TARGET_DIR/$(basename "$src")"
+
+    sudo ln -sf "$src" "$dst"  # auto-overwrite
+    success "linked $src to $dst"
+  done
+}
+
 install_dotfiles
+
+# Ask for admin privileges upfront
+sudo -v
+
+# Keep-alive: update existing `sudo` time stamp until script finishes
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+
+install_bin_files
 
 if [ ! -d "$HOME/.oh-my-zsh" ]
 then

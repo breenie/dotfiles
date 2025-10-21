@@ -13,7 +13,6 @@ PATH="/usr/local/opt/python@3.8/bin:${PATH}"
 PATH="/usr/local/opt/ruby/bin:$PATH"
 PATH="/opt/homebrew/sbin:${PATH}"
 PATH="/opt/homebrew/bin:${PATH}"
-PATH="${PATH}:${DOT}/bin"
 PATH="${PATH}:/Applications/Araxis Merge.app/Contents/Utilities"
 PATH="${N_PREFIX}/bin:${PATH}"
 
