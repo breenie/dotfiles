@@ -34,7 +34,7 @@ Host production-session-manager
     IdentityFile ~/.ssh/intofilm-production
     User ec2-user
     Port 22
-    ProxyCommand sh -c 'AWS_PROFILE=intofilm-production aws-ssm-session %h %p'
+    ProxyCommand sh -c 'PATH=/usr/local/bin:/opt/homebrew/bin:$PATH AWS_PROFILE=intofilm-production aws-ssm-session %h %p'
 
 Host base-infrastructure-cyp-nat
     IdentityFile ~/.ssh/intofilm-cyp
@@ -46,7 +46,6 @@ Host bourne-production winston-production *-intofilm-web-production
     User ec2-user
     ProxyCommand aws-bastion %h %p production-session-manager intofilm-production
     IdentityFile ~/.ssh/intofilm-production
-
 
 Host bourne-cyp
     User ec2-user
