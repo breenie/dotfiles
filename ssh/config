@@ -41,8 +41,13 @@ Host base-infrastructure-cyp-nat
     User ec2-user
     ProxyCommand sh -c 'AWS_PROFILE=intofilm-development aws-ssm-session %h %p'
 
+Host base-infrastructure-development-nat
+    IdentityFile ~/.ssh/intofilm-development
+    User ec2-user
+    ProxyCommand sh -c 'AWS_PROFILE=intofilm-development aws-ssm-session %h %p'
+
 # Hosts
-Host bourne-production winston-production *-intofilm-web-production
+Host bourne-production winston-production *-intofilm-web-production crm-worker-measurement-production
     User ec2-user
     ProxyCommand aws-bastion %h %p production-session-manager intofilm-production
     IdentityFile ~/.ssh/intofilm-production
@@ -51,6 +56,16 @@ Host bourne-cyp
     User ec2-user
     IdentityFile ~/.ssh/intofilm-cyp
     ProxyCommand aws-bastion %h %p base-infrastructure-cyp-nat intofilm-development
+
+Host bourne-resources
+    User ec2-user
+    IdentityFile ~/.ssh/intofilm-resources
+    ProxyCommand aws-bastion %h %p base-infrastructure-development-nat intofilm-development
+
+Host bourne-learning
+    User ec2-user
+    IdentityFile ~/.ssh/intofilm-learning
+    ProxyCommand aws-bastion %h %p base-infrastructure-development-nat intofilm-development
 
 Host bourne-eap
     User ec2-user    
