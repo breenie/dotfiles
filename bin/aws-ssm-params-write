@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Usage: ./ssm-write-json.sh /my/base/path keys.json [--force] [--dry-run]
+
+BASE_PATH="${1:?Missing base path}"
+JSON_FILE="${2:?Missing JSON file}"
+FORCE="false"
+DRY_RUN="false"
+
+# parse optional flags
+for arg in "${@:3}"; do
+  case "$arg" in
+    --force) FORCE="true" ;;
+    --dry-run) DRY_RUN="true" ;;
+    *) echo "Unknown option: $arg"; exit 1 ;;
+  esac
+done
+
+if [[ ! -f "$JSON_FILE" ]]; then
+  echo "Error: JSON file '$JSON_FILE' does not exist"
+  exit 1
+fi
+
+jq -r 'to_entries[] | "\(.key) \(.value)"' "$JSON_FILE" | while read -r key value; do
+  [[ -z "$key" ]] && continue
+  path="$BASE_PATH/$key"
+
+# Check length in bytes
+  value_bytes=$(printf "%s" "$value" | wc -c | xargs)
+  if (( value_bytes > 4096 )); then
+    echo "⚠️ $key is $value_bytes bytes (>4096), using Advanced parameter"
+    tier="--tier Advanced"
+  else
+    tier=""
+  fi
+
+  existing=$(aws ssm get-parameter --name "$path" --with-decryption 2>/dev/null || true)
+
+  if [[ -n "$existing" ]]; then
+    current_value=$(jq -r '.Parameter.Value' <<< "$existing")
+
+    if [[ "$current_value" == "$value" ]]; then
+      echo "✅ Skipping $path, identical"
+      continue
+    else
+      echo "🔄 Would update $path"
+    fi
+  else
+    echo "🚀 Would create $path"
+  fi
+
+  param_type="String"
+  if [[ "$key" =~ SECRET|PASSWORD ]]; then
+    param_type="SecureString"
+  fi
+
+  overwrite_flag=""
+  [[ "$FORCE" == "true" ]] && overwrite_flag="--overwrite"
+
+  if [[ "$DRY_RUN" != "true" ]]; then
+    aws ssm put-parameter \
+      --name "$path" \
+      --value "$value" \
+      --type "$param_type" \
+      $tier \
+      $overwrite_flag > /dev/null
+  fi
+done

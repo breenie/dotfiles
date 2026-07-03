@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+set -e
+
+aws ssm get-parameters-by-path --path $1 --with-decryption | jq --sort-keys -rS '.Parameters | map({(.Name | split("\/")[-1]): .Value}) | add'
