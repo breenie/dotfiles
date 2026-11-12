@@ -5,5 +5,5 @@ ssh/*
 !config/alfredapp
 !config/git/gitconfig-work
 !config/httpie
+!config/alfredapp/Alfred.alfredpreferences/local/
 config/*
-alfredapp/Alfred.alfredpreferences/remote/*
