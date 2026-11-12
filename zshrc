@@ -4,6 +4,8 @@ ZSH_THEME="robbyrussell"
 DISABLE_MAGIC_FUNCTIONS=true
 SHOW_AWS_PROMPT=false
 
+typeset -U path PATH
+
 plugins=(
   git 
   aws
@@ -20,6 +22,7 @@ export PATH="${PATH}:/Applications/Visual Studio Code.app/Contents/Resources/app
 
 source $ZSH/oh-my-zsh.sh
 source $DOT/aliases
+source $DOT/functions
 # source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # When I say force, I mean force!

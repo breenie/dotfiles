@@ -1,0 +1,10 @@
+https() {
+  for arg in "$@"; do
+    if [[ "$arg" == :* ]]; then
+      command https --verify="$HOME/.symfony/certs/rootCA.pem" "$@"
+      return $?
+    fi
+  done
+
+  command https "$@"
+}
