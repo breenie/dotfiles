@@ -29,6 +29,9 @@
 [includeIf "gitdir:~/Developer/work/"]
 	path = ~/.config/git/gitconfig-work
 
+[includeIf "gitdir:~/Developer/build/"]
+	path = ~/.config/git/gitconfig-work
+
 [color]
 	diff = auto
 	status = auto
@@ -39,10 +42,10 @@
 	helper = osxkeychain
 
 [difftool "Araxis"]
-	path = /Applications/Araxis Merge.app/Contents/Utilities/compare
+	path = /Applications/Araxis Merge.app/Contents/Utilities/araxisgitdiff
 
 [mergetool "Araxis"]
-	path = /Applications/Araxis Merge.app/Contents/Utilities/compare
+	path = /Applications/Araxis Merge.app/Contents/Utilities/araxisgitmerge
 	
 [difftool "vscode"]
   cmd = code --wait --diff $LOCAL $REMOTE
