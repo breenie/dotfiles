@@ -30,14 +30,6 @@ export HIST_IGNORE="(ls|cd|cd -|pwd|exit|date|* --help)"
 export COMPOSER_DISABLE_XDEBUG_WARN=1
 export COMPOSER_MEMORY_LIMIT=-1
 
-# Colours in ant commands please
-export ANT_ARGS="-logger org.apache.tools.ant.listener.AnsiColorLogger"
-
-# Store vagrant boxes in home
-export VAGRANT_DOTFILE_PATH=~/.vagrant
-
-export ANSIBLE_NOCOWS=1
-
 # Stop using less for awscli output
 export AWS_PAGER=""
 
