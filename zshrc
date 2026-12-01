@@ -11,17 +11,14 @@ plugins=(
   aws
 )
 
-PATH="/usr/local/opt/python@3.8/bin:${PATH}"
-PATH="/usr/local/opt/ruby/bin:$PATH"
-PATH="/opt/homebrew/sbin:${PATH}"
-PATH="/opt/homebrew/bin:${PATH}"
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
 PATH="${PATH}:/Applications/Araxis Merge.app/Contents/Utilities"
 PATH="${N_PREFIX}/bin:${PATH}"
 
-export PATH="${PATH}:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
+export PATH="${PATH}:/Applications/Visual Studio Code.app/Contents/Resources/app/bin:${HOME}/.local/bin"
 
 source $ZSH/oh-my-zsh.sh
-source $DOT/aliases
 source $DOT/functions
 # source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
