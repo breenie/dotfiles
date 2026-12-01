@@ -1,4 +1,19 @@
 https() {
+    local needs_jwt=false
+
+  for arg in "$@"; do
+    case "$arg" in
+      --auth-type=jwt)
+        needs_jwt=true
+        ;;
+    esac
+  done
+
+  if [[ "$needs_jwt" == true && -z "$JWT_AUTH_TOKEN" ]]; then
+    echo "Error: --auth-type=jwt requires JWT_AUTH_TOKEN to be set." >&2
+    return 1
+  fi
+  
   for arg in "$@"; do
     if [[ "$arg" == :* ]]; then
       command https --verify="$HOME/.symfony/certs/rootCA.pem" "$@"
