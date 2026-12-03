@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+declare -A AWS_PROFILES=(
+  [stage]="intofilm-development"
+  [production]="intofilm-production"
+  [development]="intofilm-development"
+)
+
+declare -A NAT_NAMES=(
+  [stage]="base-infrastructure-development-nat"
+  [production]="production-session-manager"
+  [development]="base-infrastructure-development-nat"
+)
+
+declare -A DB_INSTANCES=(
+  [stage]="johnny-mnemonic-stage"
+  [production]="johnny-mnemonic-production"
+  [development]="johnny-mnemonic-dev"
+)
+
+declare -A LOCAL_PORTS=(
+  [stage]=3307
+  [production]=3308
+  [development]=3309
+)
+
+ENVIRONMENT="${1:?Usage: db-tunnel <environment>}"
+
+if [[ ! -v AWS_PROFILES[$ENVIRONMENT] ]]; then
+  echo "Unknown environment: $ENVIRONMENT" >&2
+  echo "Available: ${!AWS_PROFILES[*]}" >&2
+  exit 1
+fi
+
+PROFILE="${AWS_PROFILES[$ENVIRONMENT]}"
+NAT_NAME="${NAT_NAMES[$ENVIRONMENT]}"
+DB_INSTANCE="${DB_INSTANCES[$ENVIRONMENT]}"
+LOCAL_PORT="${LOCAL_PORTS[$ENVIRONMENT]}"
+
+DB_PORT=3306
+
+NAT_INSTANCE_ID=$(
+  aws --profile "$PROFILE" ec2 describe-instances \
+    --filters \
+      "Name=tag:Name,Values=${NAT_NAME}" \
+      "Name=instance-state-name,Values=running" \
+    --query 'Reservations[].Instances[].InstanceId | [0]' \
+    --output text
+)
+
+RDS_ENDPOINT=$(
+  aws --profile "$PROFILE" rds describe-db-instances \
+    --db-instance-identifier "$DB_INSTANCE" \
+    --query 'DBInstances[0].Endpoint.Address' \
+    --output text
+)
+
+if [[ -z "$NAT_INSTANCE_ID" || "$NAT_INSTANCE_ID" == "None" ]]; then
+  echo "Could not find running NAT instance: $NAT_NAME" >&2
+  exit 1
+fi
+
+if [[ -z "$RDS_ENDPOINT" || "$RDS_ENDPOINT" == "None" ]]; then
+  echo "Could not find RDS instance: $DB_INSTANCE" >&2
+  exit 1
+fi
+
+echo "Environment: $ENVIRONMENT"
+echo "AWS profile: $PROFILE"
+echo "NAT instance: $NAT_INSTANCE_ID"
+echo "RDS endpoint: $RDS_ENDPOINT"
+echo "Forwarding localhost:${LOCAL_PORT} -> ${RDS_ENDPOINT}:${DB_PORT}"
+echo
+
+exec aws --profile "$PROFILE" ssm start-session \
+  --target "$NAT_INSTANCE_ID" \
+  --document-name AWS-StartPortForwardingSessionToRemoteHost \
+  --parameters "{\"host\":[\"${RDS_ENDPOINT}\"],\"portNumber\":[\"${DB_PORT}\"],\"localPortNumber\":[\"${LOCAL_PORT}\"]}"
