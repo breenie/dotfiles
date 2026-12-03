@@ -1,5 +1,5 @@
 https() {
-    local needs_jwt=false
+  local needs_jwt=false
 
   for arg in "$@"; do
     case "$arg" in
